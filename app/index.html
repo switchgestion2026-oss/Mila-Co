@@ -55,7 +55,7 @@ if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URL_EXEC)){
 const $=id=>document.getElementById(id);
 const instalada=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let aviso=null;
+let aviso=null; addEventListener('message',e=>{   if(!e.data||!e.data.mila||!e.source||e.source.top!==window||!/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin))return;   try{     if(e.data.mila==='guardar')localStorage.setItem('milaSesion',String(e.data.token));     else if(e.data.mila==='pedir'){       const t=localStorage.getItem('milaSesion');       if(t)e.source.postMessage({milaToken:t},e.origin);     }   }catch(x){} });
 $('barra').hidden=instalada;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();aviso=e;});
 addEventListener('appinstalled',()=>{$('barra').hidden=true;$('pasos').hidden=true;});
