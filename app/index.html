@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mila y Co</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F4B942">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mila y Co">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#FDF9F1}
+body{display:flex;flex-direction:column;font-family:system-ui,sans-serif;color:#361509}
+iframe{flex:1;min-height:0;width:100%;border:0;position:relative}
+[hidden]{display:none!important}
+#barra{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#F4B942;font-size:14px;font-weight:600}
+#barra img{width:32px;height:32px;border-radius:8px}
+#barra span{flex:1}
+button{font:600 14px system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#361509;color:#fff;cursor:pointer}
+#pasos{position:fixed;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:rgba(54,21,9,.5)}
+#pasos div{background:#fff;width:100%;max-width:460px;box-sizing:border-box;padding:22px 22px 28px;border-radius:20px 20px 0 0}
+#pasos h2{margin:0 0 6px;font-size:19px}
+#pasos ol{margin:0 0 18px;padding-left:22px;font-size:16px;line-height:1.45}
+#pasos li{margin-top:10px}
+#pasos button{width:100%}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui,sans-serif;color:#361509}
+</style>
+</head>
+<body>
+<div id="barra" hidden><img src="icon-192.png" alt=""><span>Tené Mila y Co en tu celu</span><button type="button" id="instalar">Instalar app</button></div>
+<div id="pasos" role="dialog" aria-modal="true" aria-labelledby="pasos-t" hidden><div>
+<h2 id="pasos-t">Instalar Mila y Co</h2>
+<ol id="pasos-l"></ol>
+<button type="button" id="cerrar">Entendido</button>
+</div></div>
+<div id="msg" role="status">Abriendo Mila y Co...</div>
+<script>
+const URL_EXEC='PEGAR_URL_EXEC';
+const msg=document.getElementById('msg');
+if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(URL_EXEC)){
+  const f=document.createElement('iframe');
+  f.title='Sistema Mila y Co';
+  f.allow='autoplay; clipboard-write';
+  f.onload=()=>{msg.hidden=true;msg.style.display='none';};
+  f.src=URL_EXEC;
+  document.body.appendChild(f);
+}else msg.textContent='Falta pegar la URL /exec en index.html';
+
+const $=id=>document.getElementById(id);
+const instalada=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let aviso=null;
+$('barra').hidden=instalada;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();aviso=e;});
+addEventListener('appinstalled',()=>{$('barra').hidden=true;$('pasos').hidden=true;});
+$('instalar').onclick=()=>{
+  if(aviso){aviso.prompt();aviso=null;return;}
+  $('pasos-l').innerHTML=(iphone
+    ?['Tocá <b>Compartir</b> (el cuadradito con la flecha para arriba). Si no lo ves, tocá primero los <b>tres puntitos</b>.','Bajá y elegí <b>Agregar a inicio</b>.','Tocá <b>Agregar</b>.','Abrila siempre desde el ícono nuevo.']
+    :['Tocá los <b>tres puntitos</b> del navegador.','Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.','Abrila siempre desde el ícono nuevo.']
+  ).map(x=>'<li>'+x+'</li>').join('');
+  $('pasos').hidden=false;
+};
+$('cerrar').onclick=()=>{$('pasos').hidden=true;};
+</script>
+</body>
+</html>
